@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game 12</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <h1>Game 12</h1>
+    <input type="button" value="Roll the dice" id="go" />
+    <hr />
+    <div id="Dice">Press the button to roll the dice</div>
+    <hr />
+    <div id="GameField"></div>
+
+    <script>
+      let player = 0; 
+      let dice1 = 0;
+      let dice2 = 0;
+      let cardPlayer1 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+      let cardPlayer2 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+      let gameOver = false;
+
+      document.querySelector("#go").addEventListener("click", handleGo);
+      showCards(document.querySelector("#GameField"));
+
+      function handleGo() {
+        if (gameOver) {
+          alert("Game is over! Refresh the page.");
+          return;
+        }
+        dice1 = randFromTo(1, 6);
+        dice2 = randFromTo(1, 6);
+        showDice(document.querySelector("#Dice"));
+      }
+
+      function randFromTo(n, N) {
+        return Math.floor(n + Math.random() * (N - n + 1));
+      }
+
+      function showDice(to) {
+        if (gameOver) {
+          to.innerHTML = "The game is over! Refresh the page to play again.";
+          return;
+        }
+        let str = "Turn " + (player + 1) + ":  " + dice1 + " " + dice2;
+
+        str += `, choose <input type="button" value="${dice1}, ${dice2}"
+                           onclick="removeNumbers(${dice1}, ${dice2}, false)" />`;
+
+        str += ` or <input type="button" value="${dice1 + dice2}"
+                           onclick="removeNumbers(${dice1 + dice2}, null, true)" />`;
+
+        to.innerHTML = str;
+      }
+
+      function showCards(to) {
+        to.innerHTML = "";
+
+        to.innerHTML += "Player 1: ";
+        cardPlayer1.forEach((el, index) => {
+          if (index !== cardPlayer1.length - 1) {
+            to.innerHTML += el + ", ";
+          } else {
+            to.innerHTML += el + ".";
+          }
+        });
+        to.innerHTML += "<br>";
+
+        to.innerHTML += "Player 2: ";
+        cardPlayer2.forEach((el, index) => {
+          if (index !== cardPlayer2.length - 1) {
+            to.innerHTML += el + ", ";
+          } else {
+            to.innerHTML += el + ".";
+          }
+        });
+        to.innerHTML += "<br>";
+      }
+
+      function removeNumbers(num1, num2, isSum) {
+        if (gameOver) return;
+
+        let currentCards;
+        if (player === 0) {
+          currentCards = cardPlayer1;
+        } else {
+          currentCards = cardPlayer2;
+        }
+
+        if (isSum) {
+          let index = currentCards.indexOf(num1);
+          if (index !== -1) {
+            currentCards.splice(index, 1);
+          }
+        } else {
+          let index1 = currentCards.indexOf(num1);
+          let index2 = currentCards.indexOf(num2);
+
+          if (index1 !== -1 && index2 !== -1) {
+            if (index1 > index2) {
+              currentCards.splice(index1, 1);
+              currentCards.splice(index2, 1);
+            } else {
+              currentCards.splice(index2, 1);
+              currentCards.splice(index1, 1);
+            }
+          }
+        }
+
+        if (currentCards.length === 0) {
+          alert("Player " + (player + 1) + " wins!");
+          gameOver = true;
+          document.querySelector("#Dice").innerHTML =
+            "Player " + (player + 1) + " won!";
+        } else {
+          player = (player + 1) % 2;
+        }
+
+        document.querySelector("#Dice").innerHTML =
+          "Now it's player " +
+          (player + 1) +
+          "'s turn. Press the button to roll the dice!";
+
+        showCards(document.querySelector("#GameField"));
+      }
+    </script>
+  </body>
+</html>
